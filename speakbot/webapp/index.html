@@ -181,6 +181,51 @@
   .tips li { position: relative; padding: 10px 12px 10px 38px; background: var(--surface); border-radius: 12px; margin-bottom: 8px; }
   .tips li::before { content: "✓"; position: absolute; left: 13px; top: 9px; color: var(--turquoise); font-weight: 800; }
   h2 { display: flex; align-items: center; gap: 8px; }
+
+  /* ================= Savol kartochkasi: Part / Gapiring / halqa / REC / ovoz chiziqlari ================= */
+  :root { --rec: #ff2d55; --rec-deep: #d1103a; --rec-soft: #fde6ec; --prep: #2563c9; --prep-soft: #e6eefb; }
+  .qcard {
+    --card-a: #fcfcf6; --card-b: #fdf1ec;
+    background: linear-gradient(180deg, var(--card-a) 0%, var(--card-a) 55%, var(--card-b) 100%);
+    border-radius: 28px; padding: 22px 18px 26px; text-align: center;
+    box-shadow: 0 10px 32px rgba(20, 24, 48, 0.09), inset 0 0 0 1px rgba(0, 0, 0, 0.035);
+  }
+  html[data-theme="dark"] .qcard { --card-a: var(--surface); --card-b: color-mix(in srgb, var(--surface) 90%, #6a2238); }
+  .qhead { font-size: 16px; color: var(--hint); margin-bottom: 12px; }
+  .qhead b { color: var(--text); font-weight: 750; }
+  .qhead span { font-weight: 650; }
+  .chip {
+    display: inline-block; padding: 7px 18px; border-radius: 999px; font-size: 15px; font-weight: 650;
+    background: var(--rec-soft); color: var(--rec-deep); margin-bottom: 14px;
+  }
+  .chip.prep { background: var(--prep-soft); color: var(--prep); }
+  .qcard .q-text { font-size: 17.5px; font-weight: 500; line-height: 1.45; text-align: center; margin: 0 4px 6px; letter-spacing: 0; }
+  .qcard .q-photo { margin: 0 0 12px; }
+  .qcard .debate-wrap { text-align: left; margin-top: 8px; }
+  .qcard .dial { width: 176px; height: 176px; margin: 20px auto 10px; }
+  .qcard .dial.compact { width: 124px; height: 124px; margin: 12px auto 6px; }
+  .qcard .dial .track { stroke: color-mix(in srgb, var(--prep) 14%, transparent); }
+  .qcard .dial .arc { stroke: var(--prep); transition: stroke .3s; }
+  .qcard .dial.recording .track { stroke: color-mix(in srgb, var(--rec) 13%, transparent); }
+  .qcard .dial.recording .arc { stroke: var(--rec); }
+  .qcard .dial svg { overflow: visible; }
+  .qcard .dial.recording::after {            /* yumaloq yorug'lik (filter to'rtburchak dog' qoldiradi) */
+    content: ""; position: absolute; inset: 6px; border-radius: 50%; z-index: -1; background: none; animation: none;
+    box-shadow: 0 0 34px 6px color-mix(in srgb, var(--rec) 24%, transparent);
+  }
+  .qcard .dial-time { font-size: 38px; font-weight: 800; letter-spacing: -0.02em; color: var(--prep); }
+  .qcard .dial.compact .dial-time { font-size: 28px; }
+  .qcard .dial.recording .dial-time { color: var(--rec-deep); }
+  .rec-row { display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 14px; font-weight: 600;
+             color: var(--rec); letter-spacing: .04em; margin: 6px 0 10px; }
+  .rec-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--rec); animation: blink 1.2s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+  .levels { display: flex; align-items: flex-end; justify-content: center; gap: 6px; height: 52px; }
+  .levels i {
+    --h: 0; width: 8px; height: calc(8px + var(--h) * 46px); border-radius: 999px;
+    background: linear-gradient(180deg, #ff5f8a, #f0307a); transition: height .09s linear;
+  }
+  @media (prefers-reduced-motion: reduce) { .rec-dot { animation: none; } .levels i { transition: none; } }
 </style>
 </head>
 <body>
@@ -219,20 +264,23 @@
 
   <!-- Savol -->
   <section id="question" hidden style="display:flex;flex-direction:column;flex:1">
-    <div class="steps" id="steps"></div>
-    <div class="q-label" id="qLabel"></div>
-    <img class="q-photo" id="qPhoto" alt="Savol rasmi" hidden />
-    <p class="q-text" id="qText"></p>
-    <div class="debate-wrap" id="qTable" hidden></div>
-    <div class="dial" id="dial">
-      <svg viewBox="0 0 120 120" aria-hidden="true">
-        <circle class="track" cx="60" cy="60" r="54" fill="none" stroke-width="6" />
-        <circle class="arc" id="arc" cx="60" cy="60" r="54" fill="none" stroke-width="6" />
-      </svg>
-      <div class="dial-center">
-        <div class="dial-time" id="dialTime">0</div>
-        <div class="dial-state" id="dialState"></div>
+    <div class="qcard">
+      <div class="qhead" id="qLabel"><b id="qPart"></b><span id="qNum"></span></div>
+      <span class="chip" id="qChip"></span>
+      <img class="q-photo" id="qPhoto" alt="Savol rasmi" hidden />
+      <p class="q-text" id="qText"></p>
+      <div class="debate-wrap" id="qTable" hidden></div>
+      <div class="dial" id="dial">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="track" cx="60" cy="60" r="54" fill="none" stroke-width="7" />
+          <circle class="arc" id="arc" cx="60" cy="60" r="54" fill="none" stroke-width="7" />
+        </svg>
+        <div class="dial-center">
+          <div class="dial-time" id="dialTime">00:00</div>
+        </div>
       </div>
+      <div class="rec-row" id="recRow" hidden><i class="rec-dot"></i><span>REC</span></div>
+      <div class="levels" id="levels" aria-hidden="true" hidden></div>
     </div>
     <div class="grow"></div>
     <button class="btn" id="actionBtn"></button>
@@ -258,13 +306,14 @@
 
 <script>
 const tg = window.Telegram?.WebApp;
+document.documentElement.dataset.theme = tg?.colorScheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 tg?.ready();
 tg?.expand();
 tg?.disableVerticalSwipes?.();
 
 const $ = (id) => document.getElementById(id);
 const SCREENS = ["loading", "error", "intro", "question", "result"];
-const show = (name) => SCREENS.forEach((s) => ($(s).hidden = s !== name));
+const show = (name) => { SCREENS.forEach((s) => ($(s).hidden = s !== name)); if (name !== "question") stopMeter(); };
 const initData = tg?.initData || "";
 const params = new URLSearchParams(location.search);
 const examId = params.get("exam");
@@ -354,10 +403,55 @@ function tink() {
   });
 }
 
+// ---------- Mikrofon ovozi: chiziqlar (chapda - eng so'nggi ovoz, o'ngga qarab so'nadi) ----------
+const BARS = 12;
+let meter = null;
+
+function startMeter() {
+  stopMeter();
+  const box = $("levels");
+  box.innerHTML = "<i></i>".repeat(BARS);
+  const bars = [...box.children];
+  const hist = new Array(BARS).fill(0);
+  try {
+    if (!audioCtx || !stream) return;          // ovoz o'lchagich ishlamasa - chiziqlar nuqta bo'lib turadi, yozuvga ta'sir yo'q
+    const src = audioCtx.createMediaStreamSource(stream);
+    const an = audioCtx.createAnalyser();
+    an.fftSize = 512;
+    src.connect(an);                            // destination'ga ulanmaydi - ovoz qayta eshitilmaydi
+    const buf = new Uint8Array(an.fftSize);
+    let last = 0;
+    const loop = (now) => {
+      if (!meter) return;
+      meter.raf = requestAnimationFrame(loop);
+      if (now - last < 90) return;
+      last = now;
+      an.getByteTimeDomainData(buf);
+      let sum = 0;
+      for (const v of buf) { const d = (v - 128) / 128; sum += d * d; }
+      hist.pop();
+      hist.unshift(Math.min(1, Math.sqrt(sum / buf.length) * 6));
+      bars.forEach((b, i) => b.style.setProperty("--h", hist[i].toFixed(3)));
+    };
+    meter = { src, raf: requestAnimationFrame(loop) };
+  } catch { meter = null; }
+}
+
+function stopMeter() {
+  if (!meter) return;
+  cancelAnimationFrame(meter.raf);
+  try { meter.src.disconnect(); } catch { /* allaqachon uzilgan */ }
+  meter = null;
+}
+
 const CIRC = 2 * Math.PI * 54;
 $("arc").style.strokeDasharray = CIRC;
+const fmtTime = (s) => {
+  s = Math.max(0, Math.ceil(s));
+  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+};
 function setDial(left, total) {
-  $("dialTime").textContent = Math.max(0, Math.ceil(left));
+  $("dialTime").textContent = fmtTime(left);
   $("arc").style.strokeDashoffset = CIRC * (1 - Math.max(0, left) / total);
 }
 
@@ -450,11 +544,12 @@ $("startBtn").onclick = async () => {
 // ---------- 3. Savol: tayyorlanish -> yozish ----------
 function askQuestion() {
   const q = exam.questions[index];
-  $("steps").innerHTML = exam.questions
-    .map((_, i) => `<i class="${i < index ? "done" : i === index ? "now" : ""}"></i>`).join("");
   const prev = exam.questions[index - 1];
   if (prev && prev.part !== q.part) haptic("warning");   // yangi qism boshlandi
-  $("qLabel").textContent = (q.part_name ? `${q.part_name} • ` : "") + `${index + 1}-savol, jami ${exam.questions.length} ta`;
+  const inPart = exam.questions.filter((x) => x.part === q.part);   // to'liq mockda raqam qism ichida sanaladi
+  const numInPart = inPart.indexOf(q) + 1;
+  $("qPart").textContent = (q.part_name || exam.part_name || "").split(" — ")[0] || "Savol";
+  $("qNum").textContent = `\u00a0— Savol ${numInPart}/${inPart.length}`;
   const debate = parseDebate(q.text);
   $("qText").textContent = debate ? debate.title : q.text;
   $("qTable").hidden = !debate;
@@ -468,9 +563,17 @@ function askQuestion() {
   if (q.prep_sec > 0) prepare(q); else record(q);
 }
 
+function setChip(text, kind) {
+  $("qChip").textContent = text;
+  $("qChip").className = "chip " + kind;
+}
+
 function prepare(q) {
+  stopMeter();
+  $("recRow").hidden = true;
+  $("levels").hidden = true;
   $("dial").classList.remove("recording");
-  $("dialState").textContent = "tayyorlaning";
+  setChip("Tayyorlaning", "prep");
   $("actionBtn").disabled = false;
   $("actionBtn").textContent = "Tayyorman, gapirishni boshlash";
   $("actionBtn").onclick = () => record(q);
@@ -487,7 +590,9 @@ async function record(q) {
   btn.disabled = true;
   btn.onclick = null;
   $("dial").classList.add("recording");
-  $("dialState").textContent = "gapiring";
+  setChip("Gapiring", "rec");
+  $("recRow").hidden = false;
+  $("levels").hidden = false;
   setDial(q.answer_sec, q.answer_sec);
   await tink();             // signal yozuvga tushmasligi uchun yozuv signal tugagach boshlanadi
 
@@ -514,10 +619,10 @@ async function record(q) {
   const startedAt = Date.now();
   haptic("success");
 
-  $("dialState").textContent = "yozilmoqda";
   btn.textContent = "Javobni yakunlash";
+  startMeter();
   let stopped = false;
-  const stop = () => { if (!stopped) { stopped = true; clearInterval(timer); recorder.stop(); } };
+  const stop = () => { if (!stopped) { stopped = true; clearInterval(timer); stopMeter(); recorder.stop(); } };
   // «Tayyorman» tugmasini tez ikki marta bosish javobni darhol tugatib yubormasin
   setTimeout(() => { btn.disabled = false; btn.onclick = stop; }, 1200);
   countdown(q.answer_sec, (left) => setDial(left, q.answer_sec), stop);
